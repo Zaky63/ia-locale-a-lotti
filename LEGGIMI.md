@@ -1,6 +1,6 @@
 # IA locale a lotti su una workstation usata
 
-Script, elenchi delle domande e impronte delle prove raccontate nell'articolo «IA locale a lotti su una workstation usata: che cosa abbiamo misurato» (dicembre 2026, su my-ia.it).
+Script, elenchi delle domande e impronte delle prove raccontate nell'articolo [«IA locale a lotti su una workstation usata: che cosa abbiamo misurato»](https://my-ia.it/articoli/ia-locale-a-lotti/) (20 dicembre 2026, su my-ia.it).
 
 La domanda: si può far lavorare un modello linguistico in locale, su una workstation del 2014 con una scheda video da 16 GB, su documenti che non devono uscire di casa o dall'ufficio? In breve: sì, se il lavoro si fa a lotti. Un modello da 35 miliardi di parametri fa quasi lo stesso lavoro di uno da 125, in un settimo del tempo, e il più grande non inventa di meno.
 

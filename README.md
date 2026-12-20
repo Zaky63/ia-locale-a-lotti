@@ -1,6 +1,6 @@
 # Batch LLM inference on a used workstation
 
-Scripts, question lists and hashes behind the article «IA locale a lotti su una workstation usata: che cosa abbiamo misurato» (December 2026, my-ia.it, in Italian). Full documentation in Italian: [LEGGIMI.md](LEGGIMI.md).
+Scripts, question lists and hashes behind the article [«IA locale a lotti su una workstation usata: che cosa abbiamo misurato»](https://my-ia.it/articoli/ia-locale-a-lotti/) (20 December 2026, my-ia.it, in Italian). Full documentation in Italian: [LEGGIMI.md](LEGGIMI.md).
 
 **Question:** can a 2014 workstation with a 16 GB GPU do useful LLM work on documents that must stay on-premises? **Short answer:** yes, if the work runs in batches. A 35B MoE model does almost the same work as a 125B one in a seventh of the time, and the bigger model does not hallucinate less on the given context.
 
