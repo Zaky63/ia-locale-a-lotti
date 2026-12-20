@@ -1,0 +1,44 @@
+{
+ "modello": "Q4",
+ "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+ "ncmoe": 40,
+ "cache_mib": 10240,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 3034,
+ "pronto_s": 9,
+ "vram_picco": 14004,
+ "ram_min_mib": 20054,
+ "nvme_letti_mib": 15931,
+ "codici": "mmlupro=0 supergpqa=0 ifbench=0 ",
+ "mmlupro": {
+  "voci": 980,
+  "risposte": 980,
+  "errori": 0,
+  "tagliate": 122,
+  "ragionamento_caratteri": 0,
+  "token_generati": 6954,
+  "token_letti": 245769,
+  "token_s_generazione_per_richiesta": 5.11
+ },
+ "supergpqa": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 269,
+  "ragionamento_caratteri": 0,
+  "token_generati": 12053,
+  "token_letti": 284426,
+  "token_s_generazione_per_richiesta": 6.24
+ },
+ "ifbench": {
+  "voci": 300,
+  "risposte": 300,
+  "errori": 0,
+  "tagliate": 23,
+  "ragionamento_caratteri": 0,
+  "token_generati": 178859,
+  "token_letti": 28934,
+  "token_s_generazione_per_richiesta": 29.69
+ }
+}

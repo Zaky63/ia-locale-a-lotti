@@ -1,0 +1,7 @@
+# llama.cpp, build precompilate ufficiali per Ubuntu con CUDA 12.8 (impronte uguali a quelle pubblicate su GitHub).
+# b12977 = release stabile v1.1.1, usata per tutte le prove dell'articolo; b12864 per le misure del motore di inizio dicembre.
+894a5a682bf6dd95782b2f3225da8eb042ec99dc1d934b0d6d8ac1088a2b9ef9  llama-b12977-bin-ubuntu-cuda-12.8-x64.tar.gz
+55bdcd57443b431f9397a7256dc9d292ceb9b001e452405be0d72662bc948964  cudart-llama-b12977-bin-ubuntu-cuda-12.8-x64.tar.gz
+a7c198a43167f9bdc7f34a1e7424755135f619788bf4046066fd5c2475ce1198  llama-b12977/llama-server
+44a8a31f0e29647e4599656d27f1b50b39c3c32e294574edcc4e52d185e82f6e  llama-b12864-bin-ubuntu-cuda-12.8-x64.tar.gz
+24f4f75dccece3b3cdb77250ead9875c545c853a08b12b5368f42bce7a8a5e66  cudart-llama-b12864-bin-ubuntu-cuda-12.8-x64.tar.gz

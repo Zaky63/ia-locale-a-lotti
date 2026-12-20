@@ -1,0 +1,44 @@
+{
+ "modello": "E3K",
+ "file": "Qwen3.6-35B-A3B-E3K.gguf",
+ "ncmoe": 40,
+ "cache_mib": 12288,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 1416,
+ "pronto_s": 14,
+ "vram_picco": 15406,
+ "ram_min_mib": 6270,
+ "nvme_letti_mib": 0,
+ "codici": "mmlupro=0 supergpqa=0 ifbench=0 ",
+ "mmlupro": {
+  "voci": 980,
+  "risposte": 980,
+  "errori": 0,
+  "tagliate": 4,
+  "ragionamento_caratteri": 0,
+  "token_generati": 2081,
+  "token_letti": 234989,
+  "token_s_generazione_per_richiesta": 22.21
+ },
+ "supergpqa": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 18,
+  "ragionamento_caratteri": 0,
+  "token_generati": 2547,
+  "token_letti": 273426,
+  "token_s_generazione_per_richiesta": 7.61
+ },
+ "ifbench": {
+  "voci": 300,
+  "risposte": 300,
+  "errori": 0,
+  "tagliate": 18,
+  "ragionamento_caratteri": 0,
+  "token_generati": 131322,
+  "token_letti": 25632,
+  "token_s_generazione_per_richiesta": 49.96
+ }
+}

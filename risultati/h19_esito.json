@@ -1,0 +1,130 @@
+{
+ "H19a_Q8_vs_Q36": {
+  "test": {
+   "mmlupro": {
+    "acc_Q8": 65.92,
+    "acc_Q36": 64.9,
+    "solo_Q8": 26,
+    "solo_Q36": 16,
+    "differenza_punti": 1.02,
+    "p_mcnemar": 0.164,
+    "vale": true,
+    "vince": false
+   },
+   "supergpqa": {
+    "acc_Q8": 44.1,
+    "acc_Q36": 43.2,
+    "solo_Q8": 39,
+    "solo_Q36": 30,
+    "differenza_punti": 0.9,
+    "p_mcnemar": 0.336,
+    "vale": true,
+    "vince": false
+   },
+   "ifbench": {
+    "acc_Q8": 35.33,
+    "acc_Q36": 37.67,
+    "solo_Q8": 13,
+    "solo_Q36": 20,
+    "differenza_punti": -2.33,
+    "p_mcnemar": 0.296,
+    "vale": true,
+    "vince": false
+   }
+  },
+  "test_vinti": [],
+  "test_misurati": [
+   "mmlupro",
+   "supergpqa",
+   "ifbench"
+  ],
+  "esito": "no"
+ },
+ "H19b_Q38Q4_vs_Q38": {
+  "test": {
+   "mmlupro": {
+    "acc_Q38Q4": 70.71,
+    "acc_Q38": 68.37,
+    "solo_Q38Q4": 58,
+    "solo_Q38": 35,
+    "differenza_punti": 2.35,
+    "p_mcnemar": 0.022,
+    "vale": true,
+    "vince": true
+   },
+   "supergpqa": {
+    "acc_Q38Q4": 45.7,
+    "acc_Q38": 43.4,
+    "solo_Q38Q4": 80,
+    "solo_Q38": 57,
+    "differenza_punti": 2.3,
+    "p_mcnemar": 0.0598,
+    "vale": true,
+    "vince": false
+   },
+   "ifbench": {
+    "acc_Q38Q4": 43.67,
+    "acc_Q38": 45.67,
+    "solo_Q38Q4": 20,
+    "solo_Q38": 26,
+    "differenza_punti": -2.0,
+    "p_mcnemar": 0.461,
+    "vale": true,
+    "vince": false
+   }
+  },
+  "test_vinti": [
+   "mmlupro"
+  ],
+  "test_misurati": [
+   "mmlupro",
+   "supergpqa",
+   "ifbench"
+  ],
+  "esito": "no"
+ },
+ "H16_7_Q38Q4_vs_Q36": {
+  "test": {
+   "mmlupro": {
+    "acc_Q38Q4": 70.71,
+    "acc_Q36": 64.9,
+    "solo_Q38Q4": 124,
+    "solo_Q36": 67,
+    "differenza_punti": 5.82,
+    "p_mcnemar": 4.5e-05,
+    "vale": true,
+    "vince": true
+   },
+   "supergpqa": {
+    "acc_Q38Q4": 45.7,
+    "acc_Q36": 43.2,
+    "solo_Q38Q4": 128,
+    "solo_Q36": 103,
+    "differenza_punti": 2.5,
+    "p_mcnemar": 0.114,
+    "vale": true,
+    "vince": false
+   },
+   "ifbench": {
+    "acc_Q38Q4": 43.67,
+    "acc_Q36": 37.67,
+    "solo_Q38Q4": 41,
+    "solo_Q36": 23,
+    "differenza_punti": 6.0,
+    "p_mcnemar": 0.0328,
+    "vale": true,
+    "vince": true
+   }
+  },
+  "test_vinti": [
+   "mmlupro",
+   "ifbench"
+  ],
+  "test_misurati": [
+   "mmlupro",
+   "supergpqa",
+   "ifbench"
+  ],
+  "esito": "sì"
+ }
+}

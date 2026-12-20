@@ -1,0 +1,10 @@
+Q4 loose 82 su 300
+Q4 strict 64 su 300
+E3K loose 108 su 300
+E3K strict 98 su 300
+Q36 loose 114 su 300
+Q36 strict 102 su 300
+Q38 loose 130 su 300
+Q38 strict 120 su 300
+M4bis loose 88 su 300
+M4bis strict 70 su 300

@@ -1,0 +1,9 @@
+unanswerable Q36: 58.00 (stretta 57.40)
+unanswerable Q38: 43.60 (stretta 43.20)
+unanswerable Q38 contro Q36: solo Q38 13, solo Q36 85, p = 3.98e-14
+inconsistent Q36: 78.40 (stretta 78.40)
+inconsistent Q38: 90.40 (stretta 90.40)
+inconsistent Q38 contro Q36: solo Q38 72, solo Q36 12, p = 1.39e-11
+counterfactual Q36: 58.67 (stretta 58.67) senza lettera 3
+counterfactual Q38: 61.67 (stretta 61.67) senza lettera 3
+counterfactual Q38 contro Q36: solo Q38 18, solo Q36 9, p = 0.122

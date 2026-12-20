@@ -1,0 +1,14 @@
+mmlupro Q36: giuste 636/980 = 64.90%, senza risposta 2
+mmlupro Q38: giuste 670/980 = 68.37%, senza risposta 7
+mmlupro Q8: giuste 646/980 = 65.92%, senza risposta 1
+mmlupro Q38Q4: giuste 693/980 = 70.71%, senza risposta 0
+mmlupro appaiato Q38: solo Q38 115, solo Q36 81, differenza 3.47 punti, p = 0.0182
+mmlupro appaiato Q8: solo Q8 26, solo Q36 16, differenza 1.02 punti, p = 0.164
+mmlupro appaiato Q38Q4: solo Q38Q4 124, solo Q36 67, differenza 5.82 punti, p = 0.0000450
+supergpqa Q36: giuste 432/1000 = 43.20%, senza risposta 2
+supergpqa Q38: giuste 434/1000 = 43.40%, senza risposta 24
+supergpqa Q8: giuste 441/1000 = 44.10%, senza risposta 7
+supergpqa Q38Q4: giuste 457/1000 = 45.70%, senza risposta 1
+supergpqa appaiato Q38: solo Q38 117, solo Q36 115, differenza 0.20 punti, p = 0.948
+supergpqa appaiato Q8: solo Q8 39, solo Q36 30, differenza 0.90 punti, p = 0.336
+supergpqa appaiato Q38Q4: solo Q38Q4 128, solo Q36 103, differenza 2.50 punti, p = 0.114

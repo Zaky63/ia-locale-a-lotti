@@ -1,0 +1,319 @@
+{
+ "modelli": {
+  "Q36": {
+   "mmlupro": {
+    "voci": 980,
+    "senza_risposta": 2,
+    "giusta": 640,
+    "sbagliata": 338,
+    "senza": 2,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 65.31,
+    "vale": true
+   },
+   "supergpqa": {
+    "voci": 1000,
+    "senza_risposta": 2,
+    "giusta": 442,
+    "sbagliata": 556,
+    "senza": 2,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 44.2,
+    "vale": true
+   },
+   "ifbench": {
+    "voci": 300,
+    "senza_risposta": 0,
+    "giuste_loose": 114,
+    "giuste_strict": 102,
+    "accuratezza": 38.0,
+    "accuratezza_strict": 34.0,
+    "tagliate": 18,
+    "vale": true
+   }
+  },
+  "M4": {
+   "mmlupro": null,
+   "supergpqa": null,
+   "ifbench": null
+  },
+  "Q38": {
+   "mmlupro": {
+    "voci": 980,
+    "senza_risposta": 5,
+    "giusta": 670,
+    "sbagliata": 305,
+    "senza": 5,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 68.37,
+    "vale": true
+   },
+   "supergpqa": {
+    "voci": 1000,
+    "senza_risposta": 23,
+    "giusta": 431,
+    "sbagliata": 546,
+    "senza": 23,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 43.1,
+    "vale": true
+   },
+   "ifbench": {
+    "voci": 300,
+    "senza_risposta": 0,
+    "giuste_loose": 130,
+    "giuste_strict": 120,
+    "accuratezza": 43.33,
+    "accuratezza_strict": 40.0,
+    "tagliate": 12,
+    "vale": true
+   }
+  },
+  "G4": {
+   "mmlupro": null,
+   "supergpqa": null,
+   "ifbench": null
+  },
+  "Q4": {
+   "mmlupro": {
+    "voci": 980,
+    "senza_risposta": 88,
+    "giusta": 563,
+    "sbagliata": 329,
+    "senza": 88,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 57.45,
+    "vale": false
+   },
+   "supergpqa": {
+    "voci": 1000,
+    "senza_risposta": 238,
+    "giusta": 307,
+    "sbagliata": 455,
+    "senza": 238,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 30.7,
+    "vale": false
+   },
+   "ifbench": {
+    "voci": 300,
+    "senza_risposta": 0,
+    "giuste_loose": 82,
+    "giuste_strict": 64,
+    "accuratezza": 27.33,
+    "accuratezza_strict": 21.33,
+    "tagliate": 23,
+    "vale": true
+   }
+  },
+  "E3K": {
+   "mmlupro": {
+    "voci": 980,
+    "senza_risposta": 3,
+    "giusta": 621,
+    "sbagliata": 356,
+    "senza": 3,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 63.37,
+    "vale": true
+   },
+   "supergpqa": {
+    "voci": 1000,
+    "senza_risposta": 18,
+    "giusta": 418,
+    "sbagliata": 564,
+    "senza": 18,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 41.8,
+    "vale": true
+   },
+   "ifbench": {
+    "voci": 300,
+    "senza_risposta": 0,
+    "giuste_loose": 108,
+    "giuste_strict": 98,
+    "accuratezza": 36.0,
+    "accuratezza_strict": 32.67,
+    "tagliate": 18,
+    "vale": true
+   }
+  },
+  "M4bis": {
+   "mmlupro": {
+    "voci": 980,
+    "senza_risposta": 88,
+    "giusta": 439,
+    "sbagliata": 453,
+    "senza": 88,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 44.8,
+    "vale": false
+   },
+   "supergpqa": {
+    "voci": 1000,
+    "senza_risposta": 118,
+    "giusta": 222,
+    "sbagliata": 660,
+    "senza": 118,
+    "fuori": 0,
+    "errore": 0,
+    "accuratezza": 22.2,
+    "vale": false
+   },
+   "ifbench": {
+    "voci": 300,
+    "senza_risposta": 0,
+    "giuste_loose": 88,
+    "giuste_strict": 70,
+    "accuratezza": 29.33,
+    "accuratezza_strict": 23.33,
+    "tagliate": 11,
+    "vale": true
+   }
+  }
+ },
+ "confronti": {
+  "M4": {
+   "mmlupro": null,
+   "supergpqa": null,
+   "ifbench": null
+  },
+  "Q38": {
+   "mmlupro": {
+    "solo_lui_giuste": 112,
+    "solo_Q36_giuste": 82,
+    "differenza_punti": 3.06,
+    "p_mcnemar": 0.0371,
+    "vale": true,
+    "vince": true
+   },
+   "supergpqa": {
+    "solo_lui_giuste": 104,
+    "solo_Q36_giuste": 115,
+    "differenza_punti": -1.1,
+    "p_mcnemar": 0.499,
+    "vale": true,
+    "vince": false
+   },
+   "ifbench": {
+    "solo_lui_giuste": 34,
+    "solo_Q36_giuste": 18,
+    "differenza_punti": 5.33,
+    "p_mcnemar": 0.0365,
+    "vale": true,
+    "vince": true
+   }
+  },
+  "G4": {
+   "mmlupro": null,
+   "supergpqa": null,
+   "ifbench": null
+  },
+  "Q4": {
+   "mmlupro": {
+    "solo_lui_giuste": 73,
+    "solo_Q36_giuste": 150,
+    "differenza_punti": -7.86,
+    "p_mcnemar": 2.76e-07,
+    "vale": false,
+    "vince": false
+   },
+   "supergpqa": {
+    "solo_lui_giuste": 75,
+    "solo_Q36_giuste": 210,
+    "differenza_punti": -13.5,
+    "p_mcnemar": 5.76e-16,
+    "vale": false,
+    "vince": false
+   },
+   "ifbench": {
+    "solo_lui_giuste": 15,
+    "solo_Q36_giuste": 47,
+    "differenza_punti": -10.67,
+    "p_mcnemar": 5.78e-05,
+    "vale": true,
+    "vince": false
+   }
+  },
+  "E3K": {
+   "mmlupro": {
+    "solo_lui_giuste": 27,
+    "solo_Q36_giuste": 46,
+    "differenza_punti": -1.94,
+    "p_mcnemar": 0.0344,
+    "vale": true,
+    "vince": false
+   },
+   "supergpqa": {
+    "solo_lui_giuste": 48,
+    "solo_Q36_giuste": 72,
+    "differenza_punti": -2.4,
+    "p_mcnemar": 0.0353,
+    "vale": true,
+    "vince": false
+   },
+   "ifbench": {
+    "solo_lui_giuste": 20,
+    "solo_Q36_giuste": 26,
+    "differenza_punti": -2.0,
+    "p_mcnemar": 0.461,
+    "vale": true,
+    "vince": false
+   }
+  },
+  "M4bis": {
+   "mmlupro": {
+    "solo_lui_giuste": 55,
+    "solo_Q36_giuste": 256,
+    "differenza_punti": -20.51,
+    "p_mcnemar": 3.77e-32,
+    "vale": false,
+    "vince": false
+   },
+   "supergpqa": {
+    "solo_lui_giuste": 76,
+    "solo_Q36_giuste": 296,
+    "differenza_punti": -22.0,
+    "p_mcnemar": 8.97e-32,
+    "vale": false,
+    "vince": false
+   },
+   "ifbench": {
+    "solo_lui_giuste": 25,
+    "solo_Q36_giuste": 51,
+    "differenza_punti": -8.67,
+    "p_mcnemar": 0.00384,
+    "vale": true,
+    "vince": false
+   }
+  }
+ },
+ "verdetto": {
+  "il_grande_e_piu_bravo": true,
+  "chi": [
+   "Q38"
+  ],
+  "test_vinti": {
+   "Q38": [
+    "mmlupro",
+    "ifbench"
+   ],
+   "M4": []
+  },
+  "test_vinti_altri": {
+   "G4": [],
+   "Q4": [],
+   "E3K": [],
+   "M4bis": []
+  }
+ }
+}

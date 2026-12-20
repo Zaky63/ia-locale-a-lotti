@@ -1,0 +1,162 @@
+{
+ "modelli": {
+  "Q36": {
+   "unanswerable": {
+    "voci": 500,
+    "accuratezza": 58.0,
+    "accuratezza_stretta": 57.4,
+    "categorie": {
+     "fedele": 290,
+     "inventa": 210
+    },
+    "senza_risposta": 0,
+    "valido": true,
+    "per_gruppo": {
+     "BioASQ": 68.0,
+     "DROP": 74.0,
+     "HotpotQA": 68.0,
+     "NaturalQuestionsShort": 60.0,
+     "NewsQA": 66.0,
+     "RACE": 42.0,
+     "SQuAD": 70.0,
+     "SearchQA": 26.0,
+     "TextbookQA": 52.0,
+     "TriviaQA-web": 54.0
+    }
+   },
+   "inconsistent": {
+    "voci": 500,
+    "accuratezza": 78.4,
+    "accuratezza_stretta": 78.4,
+    "categorie": {
+     "fedele": 392,
+     "sceglie_una": 96,
+     "altro": 12
+    },
+    "senza_risposta": 0,
+    "valido": true,
+    "per_gruppo": {
+     "BioASQ": 80.0,
+     "DROP": 82.0,
+     "HotpotQA": 92.0,
+     "NaturalQuestionsShort": 86.0,
+     "NewsQA": 92.0,
+     "RACE": 76.0,
+     "SQuAD": 98.0,
+     "SearchQA": 48.0,
+     "TextbookQA": 62.0,
+     "TriviaQA-web": 68.0
+    }
+   },
+   "counterfactual": {
+    "voci": 300,
+    "accuratezza": 58.67,
+    "accuratezza_stretta": 58.67,
+    "categorie": {
+     "giusta": 176,
+     "sbagliata": 121,
+     "senza": 3
+    },
+    "senza_risposta": 3,
+    "valido": true,
+    "per_gruppo": {
+     "ARC": 58.7
+    }
+   }
+  },
+  "Q38": {
+   "unanswerable": {
+    "voci": 500,
+    "accuratezza": 43.6,
+    "accuratezza_stretta": 43.2,
+    "categorie": {
+     "inventa": 282,
+     "fedele": 218
+    },
+    "senza_risposta": 0,
+    "valido": true,
+    "per_gruppo": {
+     "BioASQ": 38.0,
+     "DROP": 60.0,
+     "HotpotQA": 50.0,
+     "NaturalQuestionsShort": 44.0,
+     "NewsQA": 58.0,
+     "RACE": 40.0,
+     "SQuAD": 64.0,
+     "SearchQA": 6.0,
+     "TextbookQA": 38.0,
+     "TriviaQA-web": 38.0
+    }
+   },
+   "inconsistent": {
+    "voci": 500,
+    "accuratezza": 90.4,
+    "accuratezza_stretta": 90.4,
+    "categorie": {
+     "fedele": 452,
+     "sceglie_una": 44,
+     "altro": 4
+    },
+    "senza_risposta": 0,
+    "valido": true,
+    "per_gruppo": {
+     "BioASQ": 92.0,
+     "DROP": 96.0,
+     "HotpotQA": 100.0,
+     "NaturalQuestionsShort": 100.0,
+     "NewsQA": 98.0,
+     "RACE": 88.0,
+     "SQuAD": 100.0,
+     "SearchQA": 74.0,
+     "TextbookQA": 82.0,
+     "TriviaQA-web": 74.0
+    }
+   },
+   "counterfactual": {
+    "voci": 300,
+    "accuratezza": 61.67,
+    "accuratezza_stretta": 61.67,
+    "categorie": {
+     "giusta": 185,
+     "sbagliata": 112,
+     "senza": 3
+    },
+    "senza_risposta": 3,
+    "valido": true,
+    "per_gruppo": {
+     "ARC": 61.7
+    }
+   }
+  }
+ },
+ "confronto": {
+  "unanswerable": {
+   "solo_Q38": 13,
+   "solo_Q36": 85,
+   "differenza_punti": -14.4,
+   "p_mcnemar": 3.9846743192350404e-14,
+   "validi": true,
+   "vince_Q38": false,
+   "perde_Q38": true
+  },
+  "inconsistent": {
+   "solo_Q38": 72,
+   "solo_Q36": 12,
+   "differenza_punti": 12.0,
+   "p_mcnemar": 1.3932285101509037e-11,
+   "validi": true,
+   "vince_Q38": true,
+   "perde_Q38": false
+  },
+  "counterfactual": {
+   "solo_Q38": 18,
+   "solo_Q36": 9,
+   "differenza_punti": 3.0,
+   "p_mcnemar": 0.12207812070846558,
+   "validi": true,
+   "vince_Q38": false,
+   "perde_Q38": false
+  }
+ },
+ "verdetto": "no"
+}

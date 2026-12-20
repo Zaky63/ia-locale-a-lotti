@@ -1,0 +1,44 @@
+{
+ "modello": "Q38",
+ "file": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+ "ncmoe": 48,
+ "cache_mib": 10240,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 12229,
+ "pronto_s": 27,
+ "vram_picco": 15698,
+ "ram_min_mib": 25014,
+ "nvme_letti_mib": 2430243,
+ "codici": "unanswerable=0 inconsistent=0 counterfactual=0 ",
+ "unanswerable": {
+  "voci": 500,
+  "risposte": 500,
+  "errori": 0,
+  "tagliate": 0,
+  "ragionamento_caratteri": 0,
+  "token_generati": 1992,
+  "token_letti": 258652,
+  "token_s_generazione_per_richiesta": 0.36
+ },
+ "inconsistent": {
+  "voci": 500,
+  "risposte": 500,
+  "errori": 0,
+  "tagliate": 0,
+  "ragionamento_caratteri": 0,
+  "token_generati": 1575,
+  "token_letti": 509230,
+  "token_s_generazione_per_richiesta": 0.88
+ },
+ "counterfactual": {
+  "voci": 300,
+  "risposte": 300,
+  "errori": 0,
+  "tagliate": 0,
+  "ragionamento_caratteri": 0,
+  "token_generati": 600,
+  "token_letti": 155574,
+  "token_s_generazione_per_richiesta": 2.51
+ }
+}

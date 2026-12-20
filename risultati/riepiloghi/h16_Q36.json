@@ -1,0 +1,44 @@
+{
+ "modello": "Q36",
+ "file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+ "ncmoe": 40,
+ "cache_mib": 12288,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 2072,
+ "pronto_s": 17,
+ "vram_picco": 15480,
+ "ram_min_mib": 1407,
+ "nvme_letti_mib": 1,
+ "codici": "mmlupro=0 supergpqa=0 ifbench=0 ",
+ "mmlupro": {
+  "voci": 980,
+  "risposte": 980,
+  "errori": 0,
+  "tagliate": 2,
+  "ragionamento_caratteri": 0,
+  "token_generati": 2020,
+  "token_letti": 234989,
+  "token_s_generazione_per_richiesta": 4.61
+ },
+ "supergpqa": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 1,
+  "ragionamento_caratteri": 0,
+  "token_generati": 2033,
+  "token_letti": 273426,
+  "token_s_generazione_per_richiesta": 15.02
+ },
+ "ifbench": {
+  "voci": 300,
+  "risposte": 300,
+  "errori": 0,
+  "tagliate": 18,
+  "ragionamento_caratteri": 0,
+  "token_generati": 128437,
+  "token_letti": 25632,
+  "token_s_generazione_per_richiesta": 35.66
+ }
+}

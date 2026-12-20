@@ -1,0 +1,225 @@
+{
+ "modelli": {
+  "corsa1_H16": {
+   "Q36": {
+    "mmlupro": {
+     "voci": 980,
+     "senza_risposta": 2,
+     "giusta": 640,
+     "sbagliata": 338,
+     "senza": 2,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 65.31,
+     "vale": true
+    },
+    "supergpqa": {
+     "voci": 1000,
+     "senza_risposta": 2,
+     "giusta": 442,
+     "sbagliata": 556,
+     "senza": 2,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 44.2,
+     "vale": true
+    },
+    "ifbench": {
+     "voci": 300,
+     "senza_risposta": 0,
+     "giuste_loose": 114,
+     "giuste_strict": 102,
+     "accuratezza": 38.0,
+     "accuratezza_strict": 34.0,
+     "tagliate": 18,
+     "vale": true
+    }
+   },
+   "Q38": {
+    "mmlupro": {
+     "voci": 980,
+     "senza_risposta": 5,
+     "giusta": 670,
+     "sbagliata": 305,
+     "senza": 5,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 68.37,
+     "vale": true
+    },
+    "supergpqa": {
+     "voci": 1000,
+     "senza_risposta": 23,
+     "giusta": 431,
+     "sbagliata": 546,
+     "senza": 23,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 43.1,
+     "vale": true
+    },
+    "ifbench": {
+     "voci": 300,
+     "senza_risposta": 0,
+     "giuste_loose": 130,
+     "giuste_strict": 120,
+     "accuratezza": 43.33,
+     "accuratezza_strict": 40.0,
+     "tagliate": 12,
+     "vale": true
+    }
+   }
+  },
+  "corsa2_L19": {
+   "Q36": {
+    "mmlupro": {
+     "voci": 980,
+     "senza_risposta": 2,
+     "giusta": 636,
+     "sbagliata": 342,
+     "senza": 2,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 64.9,
+     "vale": true
+    },
+    "supergpqa": {
+     "voci": 1000,
+     "senza_risposta": 2,
+     "giusta": 432,
+     "sbagliata": 566,
+     "senza": 2,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 43.2,
+     "vale": true
+    },
+    "ifbench": {
+     "voci": 300,
+     "senza_risposta": 0,
+     "giuste_loose": 113,
+     "giuste_strict": 104,
+     "accuratezza": 37.67,
+     "accuratezza_strict": 34.67,
+     "tagliate": 19,
+     "vale": true
+    }
+   },
+   "Q38": {
+    "mmlupro": {
+     "voci": 980,
+     "senza_risposta": 7,
+     "giusta": 670,
+     "sbagliata": 303,
+     "senza": 7,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 68.37,
+     "vale": true
+    },
+    "supergpqa": {
+     "voci": 1000,
+     "senza_risposta": 24,
+     "giusta": 434,
+     "sbagliata": 542,
+     "senza": 24,
+     "fuori": 0,
+     "errore": 0,
+     "accuratezza": 43.4,
+     "vale": true
+    },
+    "ifbench": {
+     "voci": 300,
+     "senza_risposta": 0,
+     "giuste_loose": 137,
+     "giuste_strict": 124,
+     "accuratezza": 45.67,
+     "accuratezza_strict": 41.33,
+     "tagliate": 13,
+     "vale": true
+    }
+   }
+  }
+ },
+ "confronto_corsa2": {
+  "mmlupro": {
+   "solo_Q38": 115,
+   "solo_Q36": 81,
+   "differenza_punti": 3.47,
+   "p_mcnemar": 0.0182,
+   "vale": true,
+   "vince": true
+  },
+  "supergpqa": {
+   "solo_Q38": 117,
+   "solo_Q36": 115,
+   "differenza_punti": 0.2,
+   "p_mcnemar": 0.948,
+   "vale": true,
+   "vince": false
+  },
+  "ifbench": {
+   "solo_Q38": 40,
+   "solo_Q36": 16,
+   "differenza_punti": 8.0,
+   "p_mcnemar": 0.00184,
+   "vale": true,
+   "vince": true
+  }
+ },
+ "stabilita": {
+  "Q36": {
+   "mmlupro": {
+    "voci_che_cambiano": 26,
+    "giuste_solo_in_corsa2": 11,
+    "giuste_solo_in_corsa1": 15,
+    "differenza_punti": -0.41,
+    "p_mcnemar": 0.557
+   },
+   "supergpqa": {
+    "voci_che_cambiano": 40,
+    "giuste_solo_in_corsa2": 15,
+    "giuste_solo_in_corsa1": 25,
+    "differenza_punti": -1.0,
+    "p_mcnemar": 0.154
+   },
+   "ifbench": {
+    "voci_che_cambiano": 15,
+    "giuste_solo_in_corsa2": 7,
+    "giuste_solo_in_corsa1": 8,
+    "differenza_punti": -0.33,
+    "p_mcnemar": 1.0
+   }
+  },
+  "Q38": {
+   "mmlupro": {
+    "voci_che_cambiano": 18,
+    "giuste_solo_in_corsa2": 9,
+    "giuste_solo_in_corsa1": 9,
+    "differenza_punti": 0.0,
+    "p_mcnemar": 1.0
+   },
+   "supergpqa": {
+    "voci_che_cambiano": 33,
+    "giuste_solo_in_corsa2": 18,
+    "giuste_solo_in_corsa1": 15,
+    "differenza_punti": 0.3,
+    "p_mcnemar": 0.728
+   },
+   "ifbench": {
+    "voci_che_cambiano": 31,
+    "giuste_solo_in_corsa2": 19,
+    "giuste_solo_in_corsa1": 12,
+    "differenza_punti": 2.33,
+    "p_mcnemar": 0.281
+   }
+  }
+ },
+ "verdetto_L18": {
+  "il_si_regge": true,
+  "test_vinti": [
+   "mmlupro",
+   "ifbench"
+  ]
+ }
+}

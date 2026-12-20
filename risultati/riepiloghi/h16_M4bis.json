@@ -1,0 +1,44 @@
+{
+ "modello": "M4bis",
+ "file": "Mistral-Small-4-119B-2603-UD-IQ3_XXS.gguf",
+ "ncmoe": 99,
+ "cache_mib": 12288,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 43361,
+ "pronto_s": 25,
+ "vram_picco": 15656,
+ "ram_min_mib": 27169,
+ "nvme_letti_mib": 30695837,
+ "codici": "mmlupro=0 supergpqa=0 ifbench=0 ",
+ "mmlupro": {
+  "voci": 980,
+  "risposte": 980,
+  "errori": 0,
+  "tagliate": 86,
+  "ragionamento_caratteri": 0,
+  "token_generati": 5818,
+  "token_letti": 764127,
+  "token_s_generazione_per_richiesta": 0.52
+ },
+ "supergpqa": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 124,
+  "ragionamento_caratteri": 0,
+  "token_generati": 7196,
+  "token_letti": 803526,
+  "token_s_generazione_per_richiesta": 0.45
+ },
+ "ifbench": {
+  "voci": 300,
+  "risposte": 300,
+  "errori": 0,
+  "tagliate": 11,
+  "ragionamento_caratteri": 0,
+  "token_generati": 160732,
+  "token_letti": 189436,
+  "token_s_generazione_per_richiesta": 1.37
+ }
+}

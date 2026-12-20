@@ -1,0 +1,44 @@
+{
+ "modello": "Q8",
+ "file": "Qwen3.6-35B-A3B-Q8_0.gguf",
+ "ncmoe": 40,
+ "cache_mib": 12288,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 12135,
+ "pronto_s": 26,
+ "vram_picco": 15692,
+ "ram_min_mib": 23919,
+ "nvme_letti_mib": 505366,
+ "codici": "mmlupro=0 supergpqa=0 ifbench=0 ",
+ "mmlupro": {
+  "voci": 980,
+  "risposte": 980,
+  "errori": 0,
+  "tagliate": 2,
+  "ragionamento_caratteri": 0,
+  "token_generati": 2021,
+  "token_letti": 234989,
+  "token_s_generazione_per_richiesta": 4.53
+ },
+ "supergpqa": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 3,
+  "ragionamento_caratteri": 0,
+  "token_generati": 2097,
+  "token_letti": 273426,
+  "token_s_generazione_per_richiesta": 1.02
+ },
+ "ifbench": {
+  "voci": 300,
+  "risposte": 300,
+  "errori": 0,
+  "tagliate": 17,
+  "ragionamento_caratteri": 0,
+  "token_generati": 125394,
+  "token_letti": 25632,
+  "token_s_generazione_per_richiesta": 4.98
+ }
+}

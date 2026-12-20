@@ -1,0 +1,23 @@
+# SHA-256 dei file GGUF usati nelle prove (letti sui file scaricati e confrontati con le impronte LFS di Hugging Face).
+# Q36  Qwen3.6-35B-A3B Q4_K_M        ggml-org/Qwen3.6-35B-A3B-GGUF @52f9f9b8
+f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8  Qwen3.6-35B-A3B-Q4_K_M.gguf
+# E3K  Qwen3.6-35B-A3B, esperti in Q3_K, costruito con motore/costruisci_e3k.sh dal BF16 dello stesso deposito
+3906814dcf6b369cd36446acb6bb41eb85422dc41da7cf184f0b7e4841b3a5de  Qwen3.6-35B-A3B-E3K.gguf
+# Q8   Qwen3.6-35B-A3B Q8_0          unsloth/Qwen3.6-35B-A3B-GGUF @a483e9e6
+d1a395809f65a43a13ad119eb4e7acdef1ac6d68120f39902c8ab96e72794a59  Qwen3.6-35B-A3B-Q8_0.gguf
+# Q4   Qwen4-35B-A3B Q4_K_M, 3 parti ggml-org/Qwen4-35B-A3B-GGUF @06c1bf24
+3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c  Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634  Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf
+70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7  Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf
+# G4   Gemma 4 26B-A4B QAT Q4_0      google/gemma-4-26B-A4B-it-qat-q4_0-gguf @d1c082be
+3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d  gemma-4-26B_q4_0-it.gguf
+# Q38  Qwen3.8-Flash-Next IQ3_XXS (GSQ-RCO), 2 parti   ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF @ed59f920
+219ea929900dfa9ef091f3aa473fdba6874b65fcb36526d7d851ac9e95856d15  Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113  Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf
+# Q38Q4 Qwen3.8-Flash-Next UD-Q4_K_XL, 4 parti        unsloth/Qwen3.8-Flash-Next-GGUF @f5d175de
+acc44040f74d0e55fb89c3967056cce5dbda1bcc52e909c3ba6fc72b5e9c0858  Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+45792ae869072d8229384c51c7c73dd959e191505252b41dd71852d9746f5ce4  Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+8c76e79d444b16a663d9c8db54e585ed3b1da13eebd2619c37b0c355da803c82  Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf
+5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36  Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf
+# M4   Mistral Small 4 119B UD-IQ3_XXS  unsloth/Mistral-Small-4-119B-2603-GGUF @bd93c721
+9c2b030b565125a456f7eb7adb05bd533f292cd24611fa445421ad9178d5b4c8  Mistral-Small-4-119B-2603-UD-IQ3_XXS.gguf
