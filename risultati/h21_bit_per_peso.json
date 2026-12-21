@@ -1,0 +1,41 @@
+{
+ "MinervaE-20B-A3B-Instruct-Q4_K_M.gguf": {
+  "tensori": 459,
+  "elementi": 20494138944,
+  "byte_tensori": 15424087296,
+  "BPW": 6.0209,
+  "tipi": {
+   "Q8_0": 25,
+   "F32": 289,
+   "Q5_0": 121,
+   "Q4_K": 24
+  },
+  "elementi_matrici": 20493803520,
+  "BPW_matrici": 6.0205
+ },
+ "Qwen3.6-35B-A3B-Q4_K_M.gguf": {
+  "tensori": 733,
+  "elementi": 34660610688,
+  "byte_tensori": 20531743232,
+  "BPW": 4.7389,
+  "tipi": {
+   "Q8_0": 311,
+   "F32": 301,
+   "Q4_K": 121
+  },
+  "elementi_matrici": 34660352000,
+  "BPW_matrici": 4.7387
+ },
+ "MinervaE-20B-A3B-Instruct-BF16.gguf": {
+  "tensori": 459,
+  "elementi": 20494138944,
+  "byte_tensori": 41006643456,
+  "BPW": 16.0072,
+  "tipi": {
+   "BF16": 170,
+   "F32": 289
+  },
+  "elementi_matrici": 20493803520,
+  "BPW_matrici": 16.0069
+ }
+}

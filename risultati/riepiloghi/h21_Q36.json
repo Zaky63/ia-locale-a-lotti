@@ -1,0 +1,25 @@
+{
+ "modello": "Q36",
+ "file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+ "byte": 20542732576,
+ "ncmoe": 40,
+ "cache_mib": 12288,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 582,
+ "pronto_s": 18,
+ "vram_picco": 15480,
+ "ram_min_mib": 2186,
+ "nvme_letti_mib": 0,
+ "codici": "squadit=0 ",
+ "squadit": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 0,
+  "ragionamento_caratteri": 0,
+  "token_generati": 7641,
+  "token_letti": 268859,
+  "token_s_generazione_per_richiesta": 6.1
+ }
+}

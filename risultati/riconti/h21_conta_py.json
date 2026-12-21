@@ -1,0 +1,41 @@
+{
+ "MV": {
+  "voci_valutate": 1000,
+  "senza_risposta": 0,
+  "EM": 60.2,
+  "F1": 72.98,
+  "risposte_vuote": 0,
+  "fuori_dal_contesto": 106,
+  "durata_s": 132,
+  "domande_all_ora": 27272.7,
+  "vram_picco_MiB": 15228,
+  "tagliate": 1,
+  "token_generati": 7416,
+  "token_s_generazione_per_richiesta": 24.14
+ },
+ "Q36": {
+  "voci_valutate": 1000,
+  "senza_risposta": 0,
+  "EM": 64.2,
+  "F1": 80.57,
+  "risposte_vuote": 0,
+  "fuori_dal_contesto": 36,
+  "durata_s": 582,
+  "domande_all_ora": 6185.6,
+  "vram_picco_MiB": 15480,
+  "tagliate": 0,
+  "token_generati": 7641,
+  "token_s_generazione_per_richiesta": 6.1
+ },
+ "appaiato": {
+  "voci_in_comune": 1000,
+  "giuste_solo_MV": 108,
+  "giuste_solo_Q36": 148,
+  "giuste_entrambi": 494,
+  "sbagliate_entrambi": 250,
+  "p_McNemar_esatto_bilaterale": 0.014628348897520453
+ },
+ "differenza_EM_punti": -4.0,
+ "differenza_F1_punti": -7.59,
+ "verdetto_BR_5": "peggio"
+}

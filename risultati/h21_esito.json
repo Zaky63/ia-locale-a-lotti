@@ -1,0 +1,58 @@
+{
+ "prova": "H21 - MinervaE-20B-A3B-Instruct (MV) contro Qwen3.6-35B-A3B (Q36) su SQuAD-it, 1.000 domande (una per paragrafo, seme 42)",
+ "data": "21/12/2026, corsa dalle 08:19:32 alle 08:32:10",
+ "dichiarazione": "MV e' stato misurato con il Q4_K_M che c'era gia' (15.428.828.544 byte, 6,0209 bit per peso: 145 tensori su 459 in q5_0/q8_0 per le 2.880 colonne non multiple di 256), non con un Q4_K_M 'ideale' da ~12,6 GB; Q36 e' il Q4_K_M del Qwen3.6 (4,7389 bit per peso). Maurizio ha confermato il criterio del cancello e la scelta del Q4_K_M il 21/12 alle 08:17.",
+ "cancello": "passato con il criterio del BR §3 (cancello_h21_bis.json: token identici 1.000 su 1.000, BOS una volta in testa, prompt_tokens uguali 20 su 20); cancello_h21.json resta come traccia storica",
+ "regola": "BR §5: 'meglio' se EM(MV) - EM(Q36) >= 3 punti e McNemar esatto bilaterale p < 0,05; 'peggio' se <= -3 e p < 0,05; altrimenti 'pari'",
+ "risultati": {
+  "MV": {
+   "voci_valutate": 1000,
+   "senza_risposta": 0,
+   "EM": 60.2,
+   "F1": 72.98,
+   "risposte_vuote": 0,
+   "fuori_dal_contesto": 106,
+   "durata_s": 132,
+   "domande_all_ora": 27272.7,
+   "vram_picco_MiB": 15228,
+   "tagliate": 1,
+   "token_generati": 7416,
+   "token_s_generazione_per_richiesta": 24.14
+  },
+  "Q36": {
+   "voci_valutate": 1000,
+   "senza_risposta": 0,
+   "EM": 64.2,
+   "F1": 80.57,
+   "risposte_vuote": 0,
+   "fuori_dal_contesto": 36,
+   "durata_s": 582,
+   "domande_all_ora": 6185.6,
+   "vram_picco_MiB": 15480,
+   "tagliate": 0,
+   "token_generati": 7641,
+   "token_s_generazione_per_richiesta": 6.1
+  },
+  "appaiato": {
+   "voci_in_comune": 1000,
+   "giuste_solo_MV": 108,
+   "giuste_solo_Q36": 148,
+   "giuste_entrambi": 494,
+   "sbagliate_entrambi": 250,
+   "p_McNemar_esatto_bilaterale": 0.014628348897520453
+  },
+  "differenza_EM_punti": -4.0,
+  "differenza_F1_punti": -7.59,
+  "verdetto_BR_5": "peggio"
+ },
+ "verdetto": "peggio",
+ "controprova_MV45": "non eseguita: prevista solo se il verdetto era 'meglio'",
+ "conti": "conta_h21.py (Python) e riconta_h21.js (Node 24.19.0), indipendenti: stessi numeri su tutte le voci",
+ "motore": "llama.cpp b12977 commit 1579b0254; MV con la copia (solo libllama modificata per il tokenizzatore), Q36 con la build di produzione",
+ "opzioni": {
+  "MV": "-ngl 99 -fa on -t 4 --parallel 4 -c 16384 --reasoning off --jinja (tutto in VRAM)",
+  "Q36": "-lm none -ngl 99 -fa on -t 4 --reasoning off --n-cpu-moe 40 --moe-cache-mib 12288 --parallel 4 -c 16384 (come in H20)"
+ },
+ "campione": "voci/squad_it_1000.jsonl SHA-256 693708a51fa4cd0d5b878ad57b1158d1c18faa0d0a7e49fae49eeb34c64ac7c7",
+ "prompt": "script/h21_prompt.py, un solo messaggio dell'utente, 64 token, temperatura 0, seme 42"
+}

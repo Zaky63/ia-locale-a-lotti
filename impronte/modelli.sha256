@@ -21,3 +21,6 @@ acc44040f74d0e55fb89c3967056cce5dbda1bcc52e909c3ba6fc72b5e9c0858  Qwen3.8-Flash-
 5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36  Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf
 # M4   Mistral Small 4 119B UD-IQ3_XXS  unsloth/Mistral-Small-4-119B-2603-GGUF @bd93c721
 9c2b030b565125a456f7eb7adb05bd533f292cd24611fa445421ad9178d5b4c8  Mistral-Small-4-119B-2603-UD-IQ3_XXS.gguf
+# MV   MinervaE-20B-A3B-Instruct      sapienzanlp/MinervaE-20B-A3B-Instruct @3e4e1878 (pesi BF16 in safetensors), convertito con la copia di llama.cpp b12977 + squad-it/minervae_tokenizer.patch
+46512efe16686d01adef20924c6f888338518762e667b6a3158d7f331c10d2ce  MinervaE-20B-A3B-Instruct-BF16.gguf
+33f75d1d3c2469be08b0783fcb6ddb9551996a56f52e68da44577d90de5ea03c  MinervaE-20B-A3B-Instruct-Q4_K_M.gguf

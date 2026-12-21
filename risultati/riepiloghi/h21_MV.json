@@ -1,0 +1,25 @@
+{
+ "modello": "MV",
+ "file": "MinervaE-20B-A3B-Instruct-Q4_K_M.gguf",
+ "byte": 15428828544,
+ "ncmoe": 0,
+ "cache_mib": 0,
+ "parallel": 4,
+ "ctx": 16384,
+ "durata_s": 132,
+ "pronto_s": 4,
+ "vram_picco": 15228,
+ "ram_min_mib": 20712,
+ "nvme_letti_mib": 5,
+ "codici": "squadit=0 ",
+ "squadit": {
+  "voci": 1000,
+  "risposte": 1000,
+  "errori": 0,
+  "tagliate": 1,
+  "ragionamento_caratteri": 0,
+  "token_generati": 7416,
+  "token_letti": 227393,
+  "token_s_generazione_per_richiesta": 24.14
+ }
+}

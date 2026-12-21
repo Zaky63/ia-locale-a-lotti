@@ -1,0 +1,122 @@
+{
+ "tensori_totali": 170,
+ "tensori_con_riserva": 145,
+ "divisore_richiesto": [
+  256
+ ],
+ "classi": {
+  "blk.N.attn_k.weight": {
+   "n": 24,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0"
+   ],
+   "MiB_dopo": 23.28
+  },
+  "blk.N.attn_q.weight": {
+   "n": 24,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0"
+   ],
+   "MiB_dopo": 185.52
+  },
+  "blk.N.attn_v.weight": {
+   "n": 24,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K",
+    "q6_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0",
+    "q8_0"
+   ],
+   "MiB_dopo": 29.52
+  },
+  "blk.N.ffn_down_exps.weight": {
+   "n": 24,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K",
+    "q6_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0",
+    "q8_0"
+   ],
+   "MiB_dopo": 5315.64
+  },
+  "blk.N.ffn_gate_exps.weight": {
+   "n": 24,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0"
+   ],
+   "MiB_dopo": 4176.48
+  },
+  "blk.N.ffn_up_exps.weight": {
+   "n": 24,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0"
+   ],
+   "MiB_dopo": 4176.48
+  },
+  "token_embd.weight": {
+   "n": 1,
+   "ncols": [
+    2880
+   ],
+   "tipo_richiesto": [
+    "q4_K"
+   ],
+   "tipo_ricevuto": [
+    "q5_0"
+   ],
+   "MiB_dopo": 241.82
+  }
+ },
+ "tensori_per_tipo_finale": {
+  "q8_0": 25,
+  "q5_0": 121,
+  "q4_K": 24
+ },
+ "MiB_per_tipo_finale": {
+  "q8_0": 3619.0,
+  "q5_0": 10903.5,
+  "q4_K": 151.9
+ },
+ "MiB_BF16": 39071.8,
+ "MiB_quant": 14674.4,
+ "dal_registro": {
+  "BF16_MiB": 39106.98,
+  "BF16_BPW": 16.0072,
+  "quant_MiB": 14709.56,
+  "quant_BPW": 6.0209
+ }
+}

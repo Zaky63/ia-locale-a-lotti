@@ -1,0 +1,48 @@
+{
+ "punteggiatura_ascii_squad": {
+  "MV": {
+   "EM": 60.2,
+   "F1": 72.98,
+   "fuori_dal_contesto": 90,
+   "tagliate": 1
+  },
+  "Q36": {
+   "EM": 64.2,
+   "F1": 80.57,
+   "fuori_dal_contesto": 23,
+   "tagliate": 0
+  },
+  "appaiato": {
+   "solo_MV": 108,
+   "solo_Q36": 148,
+   "entrambi": 494,
+   "nessuno": 250,
+   "p": 0.014628348897520453,
+   "diff_EM": -4.0,
+   "verdetto": "peggio"
+  }
+ },
+ "punteggiatura_unicode": {
+  "MV": {
+   "EM": 60.2,
+   "F1": 73.21,
+   "fuori_dal_contesto": 89,
+   "tagliate": 1
+  },
+  "Q36": {
+   "EM": 64.1,
+   "F1": 80.76,
+   "fuori_dal_contesto": 22,
+   "tagliate": 0
+  },
+  "appaiato": {
+   "solo_MV": 109,
+   "solo_Q36": 148,
+   "entrambi": 493,
+   "nessuno": 250,
+   "p": 0.01759889996958761,
+   "diff_EM": -3.9,
+   "verdetto": "peggio"
+  }
+ }
+}

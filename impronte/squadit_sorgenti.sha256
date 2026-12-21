@@ -1,0 +1,3 @@
+# SQuAD-it (crux82/squad_it @92d794aa), file di test, e le 1.000 voci preparate (una domanda per paragrafo, seme 42)
+72eb99d7e396079f5f97d2a4a0322afd9f186539318d22c522456fc966802f5d  squad_it_test.parquet
+693708a51fa4cd0d5b878ad57b1158d1c18faa0d0a7e49fae49eeb34c64ac7c7  voci/squad_it_1000.jsonl
