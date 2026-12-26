@@ -15,6 +15,7 @@ Dopo l'articolo si è aggiunta una prova sulla lettura in italiano, H21 (21/12/2
 | `test-standard/` | MMLU-Pro (980 domande), SuperGPQA (1.000) e IFBench (300) su più modelli: preparazione delle domande, catena notturna, conti e riconteggio indipendente. Prove H16 (17–18/12/2026) e L19 (18–19/12/2026). |
 | `faitheval/` | FaithEval: 500 testi senza la risposta, 500 contraddittori, 300 controfattuali di controllo. Prova H20 (19/12/2026). |
 | `squad-it/` | SQuAD-it: 1.000 domande in italiano su paragrafi di Wikipedia, MinervaE contro il Qwen3.6, con la modifica di llama.cpp che serve per il tokenizzatore di MinervaE (`minervae_tokenizer.patch`). Prova H21 (20–21/12/2026), fatta dopo l'articolo. |
+| `velvet2/` | Supporto a llama.cpp per Velvet2-12B-A2.7B di Almawave, con i controlli di correttezza (25/12/2026). Istruzioni in `velvet2/LEGGIMI.md`; nessuna valutazione del modello. |
 | `motore/` | Misure della configurazione di llama.cpp (strati in RAM, cache degli esperti), lettura dei file GGUF, costruzione della variante con gli esperti a 3 bit (E3K). |
 | `comune/` | Download con ripresa e verifica SHA-256, usato dagli script `scarica_*.sh`. |
 | `elenchi/` | Gli identificativi delle domande usate in ogni test, con il gruppo o la materia. |
@@ -102,6 +103,7 @@ Verdetto: «peggio» (−4,0 punti, p = 0,015). MinervaE riformula invece di cop
 - I commenti sono le note di laboratorio originali, in italiano. Le sigle (H16, L19, H20, BR …) rimandano ai rapporti interni delle prove.
 - In `squad-it/`, `cancello_h21.py` è il primo controllo dei token, scritto male: confrontava il testo del prompt e cadeva su tutte le domande per il token d'inizio, che il server toglie dal testo e aggiunge da sé. Il controllo valido è `cancello_h21_bis.py`; lo teniamo come traccia.
 - La modifica di llama.cpp per MinervaE non è nel ramo principale: va usata solo per riprodurre H21.
+- Anche la modifica in `velvet2/` non è nel ramo principale di llama.cpp.
 - Il verdetto vale per questi file, questo motore e queste condizioni, non per i modelli in sé. I test sono in inglese, tranne SQuAD-it.
 
 ## Licenza

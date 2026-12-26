@@ -1,0 +1,627 @@
+diff --git a/conversion/__init__.py b/conversion/__init__.py
+index 879efb2..4813d9e 100644
+--- a/conversion/__init__.py
++++ b/conversion/__init__.py
+@@ -83,6 +83,7 @@ TEXT_MODEL_MAP: dict[str, str] = {
+     "DistilBertModel": "bert",
+     "DomynEdgeForCausalLM": "domynedge",
+     "Dots1ForCausalLM": "dots1",
++    "VelvetMoeForCausalLM": "velvet",
+     "Dots3NoteForCausalLM": "dots3",
+     "Dots3NoteForConditionalGeneration": "dots3",
+     "Dots3NoteTextForCausalLM": "dots3",
+diff --git a/conversion/base.py b/conversion/base.py
+index 025dc47..449fffd 100644
+--- a/conversion/base.py
++++ b/conversion/base.py
+@@ -2558,6 +2558,9 @@ class TextModel(ModelBase):
+         if chkhsh == "ffdae2f611dc6903980be2fbb108467cb97376d7d03cd332bb7e2602f87fa1f1":
+             # ref: https://huggingface.co/KRAFTON/Raon-1-mini-preview
+             res = "raon"
++        if chkhsh == "ca73ef9bec506c4096d73c3334aa8d10f632bc43d68e705bcaa18034e1e097e8":
++            # ref: https://huggingface.co/AlmawaveLabs/Velvet2-12B-A2.7B
++            res = "velvet2"
+ 
+         if res is None:
+             logger.warning("\n")
+diff --git a/conversion/velvet.py b/conversion/velvet.py
+new file mode 100644
+index 0000000..97a629c
+--- /dev/null
++++ b/conversion/velvet.py
+@@ -0,0 +1,109 @@
++from __future__ import annotations
++
++import shutil
++import tempfile
++from pathlib import Path
++from typing import Iterable, TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from torch import Tensor
++
++from .base import ModelBase, TextModel, gguf, logger
++
++
++@ModelBase.register("VelvetMoeForCausalLM")
++@ModelBase.example("AlmawaveLabs/Velvet2-12B-A2.7B")
++class VelvetMoeModel(TextModel):
++    """AlmawaveLabs Velvet2 MoE: Llama-style GQA attention, first_k_dense_replace dense layers,
++    64 routed experts (sigmoid router + e_score_correction_bias, normalized top-k), one gated shared expert.
++    The MTP module is not used for inference and is dropped."""
++    model_arch = gguf.MODEL_ARCH.VELVET_MOE
++
++    def set_vocab(self):
++        # AutoTokenizer also parses config.json, which needs the remote code: load the tokenizer from a directory without it
++        dir_model = self.dir_model
++        with tempfile.TemporaryDirectory() as tmp:
++            for f in ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja", "generation_config.json"):
++                if (dir_model / f).is_file():
++                    shutil.copy(dir_model / f, tmp)
++            self.dir_model = Path(tmp)
++            try:
++                self._set_vocab_gpt2()
++            finally:
++                self.dir_model = dir_model
++
++    def set_gguf_parameters(self):
++        super().set_gguf_parameters()
++        hp = self.hparams
++
++        # features of the reference implementation that this conversion does not support
++        for key, expected in (("embedding_multiplier", 1.0), ("residual_multiplier", 1.0), ("logits_scaling", 1.0),
++                              ("attention_multiplier", 1.0), ("latent_moe_alpha", 1), ("attention_bias", False),
++                              ("norm_qk", False), ("shared_expert", True), ("shared_gate", "mlp_small"),
++                              ("router_activation", "sigmoid"), ("tie_word_embeddings", False)):
++            if hp.get(key, expected) != expected:
++                raise ValueError(f"Velvet: unsupported {key}={hp.get(key)!r} (expected {expected!r})")
++
++        self.gguf_writer.add_leading_dense_block_count(hp["first_k_dense_replace"])
++        self.gguf_writer.add_expert_feed_forward_length(hp["moe_intermediate_size"])
++        self.gguf_writer.add_expert_shared_feed_forward_length(hp["shared_intermediate_size"])
++        self.gguf_writer.add_expert_shared_count(1)
++        self.gguf_writer.add_expert_weights_norm(True)
++        self.gguf_writer.add_expert_weights_scale(1.0)
++        self.gguf_writer.add_expert_gating_func(gguf.ExpertGatingFuncType.SIGMOID)
++
++        rank = hp["hidden_size"] // hp.get("shared_gate_latent_factor", 64)
++        self.gguf_writer.add_float32(gguf.Keys.LLM.EXPERT_SHARED_GATE_OFFSET.format(arch=self.gguf_writer.arch), float(hp["shared_gate_offset"]))
++        self.gguf_writer.add_uint32(gguf.Keys.LLM.EXPERT_SHARED_GATE_RANK.format(arch=self.gguf_writer.arch), rank)
++        logger.info(f"gguf: shared expert gate: rank = {rank}, offset = {hp['shared_gate_offset']}")
++
++    def modify_tensors(self, data_torch: Tensor, name: str, bid: int | None) -> Iterable[tuple[str, Tensor]]:
++        T = gguf.MODEL_TENSOR
++        if name.startswith("mtp_modules."):
++            return
++        if name == "model.embed_tokens.weight":
++            yield self.format_tensor_name(T.TOKEN_EMBD), data_torch
++            return
++        if name == "model.norm.weight":
++            yield self.format_tensor_name(T.OUTPUT_NORM), data_torch
++            return
++        if name == "lm_head.weight":
++            yield self.format_tensor_name(T.OUTPUT), data_torch
++            return
++
++        assert bid is not None, name
++        sub = name.split(f"model.layers.{bid}.", 1)[1]
++        simple = {
++            "input_layernorm.weight":           (T.ATTN_NORM, ".weight"),
++            "post_attention_layernorm.weight":  (T.FFN_NORM, ".weight"),
++            "self_attn.q_proj.weight":          (T.ATTN_Q, ".weight"),
++            "self_attn.k_proj.weight":          (T.ATTN_K, ".weight"),
++            "self_attn.v_proj.weight":          (T.ATTN_V, ".weight"),
++            "self_attn.o_proj.weight":          (T.ATTN_OUT, ".weight"),
++            "block_sparse_moe.gate_proj.weight": (T.FFN_GATE, ".weight"),   # dense layers
++            "block_sparse_moe.up_proj.weight":   (T.FFN_UP, ".weight"),
++            "block_sparse_moe.down_proj.weight": (T.FFN_DOWN, ".weight"),
++            "block_sparse_moe.router.layer.weight":            (T.FFN_GATE_INP, ".weight"),
++            "block_sparse_moe.router.e_score_correction_bias": (T.FFN_EXP_PROBS_B, ".bias"),
++            "block_sparse_moe.router.e_score_correction.bias": (T.FFN_EXP_PROBS_B, ".bias"),  # renamed by ModelBase
++            "block_sparse_moe.output_linear.weight":           (T.FFN_DOWN_EXP, ".weight"),  # [E, n_embd, n_ff]
++            "shared.gate_proj.weight":          (T.FFN_GATE_SHEXP, ".weight"),
++            "shared.up_proj.weight":            (T.FFN_UP_SHEXP, ".weight"),
++            "shared.down_proj.weight":          (T.FFN_DOWN_SHEXP, ".weight"),
++            "shared_gate_layer.gate1.weight":   (T.FFN_SHEXP_GATE1, ".weight"),
++            "shared_gate_layer.gate2.weight":   (T.FFN_SHEXP_GATE2, ".weight"),
++            "shared_gate_layer.gate2.bias":     (T.FFN_SHEXP_GATE2, ".bias"),
++        }
++        if sub in simple:
++            key, suffix = simple[sub]
++            yield self.format_tensor_name(key, bid, suffix), data_torch
++            return
++        if sub == "block_sparse_moe.input_linear.weight":
++            # [E, 2*n_ff, n_embd]: the first half goes through the activation (gate), the second is up
++            n_ff = self.hparams["moe_intermediate_size"]
++            assert data_torch.shape[-2] == 2 * n_ff, data_torch.shape
++            gate, up = data_torch.split(n_ff, dim=-2)
++            yield self.format_tensor_name(T.FFN_GATE_EXP, bid), gate.contiguous()
++            yield self.format_tensor_name(T.FFN_UP_EXP, bid), up.contiguous()
++            return
++        raise ValueError(f"Velvet: unexpected tensor {name}")
+diff --git a/gguf-py/gguf/constants.py b/gguf-py/gguf/constants.py
+index 16ee0e6..7565f4a 100644
+--- a/gguf-py/gguf/constants.py
++++ b/gguf-py/gguf/constants.py
+@@ -129,6 +129,8 @@ class Keys:
+         EXPERT_WEIGHTS_SCALE              = "{arch}.expert_weights_scale"
+         EXPERT_WEIGHTS_NORM               = "{arch}.expert_weights_norm"
+         EXPERT_GATING_FUNC                = "{arch}.expert_gating_func"
++        EXPERT_SHARED_GATE_OFFSET         = "{arch}.expert_shared_gate_offset"
++        EXPERT_SHARED_GATE_RANK           = "{arch}.expert_shared_gate_rank"
+         EXPERT_GROUP_SCALE                = "{arch}.expert_group_scale"
+         EXPERT_LATENT_LENGTH              = "{arch}.expert_latent_length"
+         EXPERTS_PER_GROUP                 = "{arch}.experts_per_group"
+@@ -733,6 +735,7 @@ class MODEL_ARCH(IntEnum):
+     BAILINGMOE2      = auto()
+     BAILINGMOE3      = auto()
+     DOTS1            = auto()
++    VELVET_MOE       = auto()
+     DOTS3NOTE        = auto()
+     ARCEE            = auto()
+     AFMOE            = auto()
+@@ -868,6 +871,8 @@ class MODEL_TENSOR(IntEnum):
+     ATTN_RES_QUERY       = auto()
+     FFN_GATE_INP         = auto()
+     FFN_GATE_INP_SHEXP   = auto()
++    FFN_SHEXP_GATE1      = auto()
++    FFN_SHEXP_GATE2      = auto()
+     FFN_NORM             = auto()
+     FFN_PRE_NORM         = auto() # alias of FFN_NORM
+     FFN_PRE_NORM_2       = auto() # gemma4
+@@ -1767,6 +1772,7 @@ MODEL_ARCH_NAMES: dict[MODEL_ARCH, str] = {
+     MODEL_ARCH.BAILINGMOE2:      "bailingmoe2",
+     MODEL_ARCH.BAILINGMOE3:      "bailingmoe3",
+     MODEL_ARCH.DOTS1:            "dots1",
++    MODEL_ARCH.VELVET_MOE:       "velvet-moe",
+     MODEL_ARCH.DOTS3NOTE:        "dots3note",
+     MODEL_ARCH.ARCEE:            "arcee",
+     MODEL_ARCH.AFMOE:            "afmoe",
+@@ -1903,6 +1909,8 @@ TENSOR_NAMES: dict[MODEL_TENSOR, str] = {
+     MODEL_TENSOR.ATTN_POST_NORM:            "blk.{bid}.post_attention_norm",
+     MODEL_TENSOR.FFN_GATE_INP:              "blk.{bid}.ffn_gate_inp",
+     MODEL_TENSOR.FFN_GATE_INP_SHEXP:        "blk.{bid}.ffn_gate_inp_shexp",
++    MODEL_TENSOR.FFN_SHEXP_GATE1:           "blk.{bid}.ffn_shexp_gate1",
++    MODEL_TENSOR.FFN_SHEXP_GATE2:           "blk.{bid}.ffn_shexp_gate2",
+     MODEL_TENSOR.FFN_NORM:                  "blk.{bid}.ffn_norm",
+     MODEL_TENSOR.FFN_PRE_NORM:              "blk.{bid}.ffn_norm",
+     MODEL_TENSOR.FFN_POST_NORM:             "blk.{bid}.post_ffw_norm",
+@@ -5884,6 +5892,31 @@ MODEL_TENSORS: dict[MODEL_ARCH, list[MODEL_TENSOR]] = {
+         MODEL_TENSOR.FFN_UP_EXP,
+         MODEL_TENSOR.FFN_UP_SHEXP,
+     ],
++    MODEL_ARCH.VELVET_MOE: [
++        MODEL_TENSOR.TOKEN_EMBD,
++        MODEL_TENSOR.OUTPUT_NORM,
++        MODEL_TENSOR.OUTPUT,
++        MODEL_TENSOR.ATTN_NORM,
++        MODEL_TENSOR.ATTN_QKV,
++        MODEL_TENSOR.ATTN_Q,
++        MODEL_TENSOR.ATTN_K,
++        MODEL_TENSOR.ATTN_V,
++        MODEL_TENSOR.ATTN_OUT,
++        MODEL_TENSOR.FFN_NORM,
++        MODEL_TENSOR.FFN_GATE,
++        MODEL_TENSOR.FFN_DOWN,
++        MODEL_TENSOR.FFN_UP,
++        MODEL_TENSOR.FFN_GATE_INP,
++        MODEL_TENSOR.FFN_EXP_PROBS_B,
++        MODEL_TENSOR.FFN_GATE_EXP,
++        MODEL_TENSOR.FFN_DOWN_EXP,
++        MODEL_TENSOR.FFN_UP_EXP,
++        MODEL_TENSOR.FFN_GATE_SHEXP,
++        MODEL_TENSOR.FFN_DOWN_SHEXP,
++        MODEL_TENSOR.FFN_UP_SHEXP,
++        MODEL_TENSOR.FFN_SHEXP_GATE1,
++        MODEL_TENSOR.FFN_SHEXP_GATE2,
++    ],
+     MODEL_ARCH.DOTS3NOTE: [
+         MODEL_TENSOR.TOKEN_EMBD,
+         MODEL_TENSOR.OUTPUT_NORM,
+diff --git a/src/llama-arch.cpp b/src/llama-arch.cpp
+index 7ce297e..ae35e84 100644
+--- a/src/llama-arch.cpp
++++ b/src/llama-arch.cpp
+@@ -124,6 +124,7 @@ static const std::map<llm_arch, const char *> LLM_ARCH_NAMES = {
+     { LLM_ARCH_BAILINGMOE2,      "bailingmoe2"      },
+     { LLM_ARCH_BAILINGMOE3,      "bailingmoe3"      },
+     { LLM_ARCH_DOTS1,            "dots1"            },
++    { LLM_ARCH_VELVET_MOE,       "velvet-moe"       },
+     { LLM_ARCH_DOTS3NOTE,        "dots3note"        },
+     { LLM_ARCH_ARCEE,            "arcee"            },
+     { LLM_ARCH_AFMOE,            "afmoe"            },
+@@ -255,6 +256,8 @@ static const std::map<llm_kv, const char *> LLM_KV_NAMES = {
+     { LLM_KV_EXPERT_WEIGHTS_NORM,               "%s.expert_weights_norm"               },
+     { LLM_KV_EXPERT_LATENT_LENGTH,              "%s.expert_latent_length"              },
+     { LLM_KV_EXPERT_GATING_FUNC,                "%s.expert_gating_func"                },
++    { LLM_KV_EXPERT_SHARED_GATE_OFFSET,         "%s.expert_shared_gate_offset"         },
++    { LLM_KV_EXPERT_SHARED_GATE_RANK,           "%s.expert_shared_gate_rank"           },
+     { LLM_KV_EXPERT_GROUP_SCALE,                "%s.expert_group_scale"                },
+     { LLM_KV_EXPERTS_PER_GROUP,                 "%s.experts_per_group"                 },
+     { LLM_KV_MOE_EVERY_N_LAYERS,                "%s.moe_every_n_layers"                },
+@@ -415,6 +418,7 @@ static const std::map<llm_kv, const char *> LLM_KV_NAMES = {
+     { LLM_KV_ROPE_SCALING_YARN_ATTN_FACTOR,  "%s.rope.scaling.yarn_attn_factor"        },
+     { LLM_KV_ROPE_SCALING_YARN_BETA_FAST,    "%s.rope.scaling.yarn_beta_fast"          },
+     { LLM_KV_ROPE_SCALING_YARN_BETA_SLOW,    "%s.rope.scaling.yarn_beta_slow"          },
++    { LLM_KV_ROPE_SCALING_YARN_TRUNCATE,     "%s.rope.scaling.yarn_truncate"           },
+ 
+     { LLM_KV_SPLIT_NO,            "split.no"            },
+     { LLM_KV_SPLIT_COUNT,         "split.count"         },
+@@ -689,6 +693,8 @@ static const std::map<llm_tensor, const char *> LLM_TENSOR_NAMES = {
+     { LLM_TENSOR_DECISION_QUERY_MLP,                     "decision.query_mlp" },
+     { LLM_TENSOR_ENC_OUTPUT_NORM,                        "enc.output_norm" },
+     { LLM_TENSOR_FFN_GATE_INP_SHEXP,                     "blk.%d.ffn_gate_inp_shexp" },
++    { LLM_TENSOR_FFN_SHEXP_GATE1,                        "blk.%d.ffn_shexp_gate1" },
++    { LLM_TENSOR_FFN_SHEXP_GATE2,                        "blk.%d.ffn_shexp_gate2" },
+     { LLM_TENSOR_SSM_A_NOSCAN,                           "blk.%d.ssm_a" },
+     { LLM_TENSOR_SSM_CONV1D,                             "blk.%d.ssm_conv1d" },
+     { LLM_TENSOR_SSM_DT,                                 "blk.%d.ssm_dt" },
+@@ -1115,6 +1121,8 @@ static const std::map<llm_tensor, llm_tensor_info> LLM_TENSOR_INFOS = {
+     {LLM_TENSOR_ENC_FFN_DOWN,               {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_ENC_FFN_UP,                 {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_FFN_GATE_INP_SHEXP,         {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_FFN_SHEXP_GATE1,            {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_FFN_SHEXP_GATE2,            {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_FFN_GATE_INP,               {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_SSM_IN,                     {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_SSM_X,                      {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+diff --git a/src/llama-arch.h b/src/llama-arch.h
+index 9e7eb99..1479e43 100644
+--- a/src/llama-arch.h
++++ b/src/llama-arch.h
+@@ -128,6 +128,7 @@ enum llm_arch {
+     LLM_ARCH_BAILINGMOE2,
+     LLM_ARCH_BAILINGMOE3,
+     LLM_ARCH_DOTS1,
++    LLM_ARCH_VELVET_MOE,
+     LLM_ARCH_DOTS3NOTE,
+     LLM_ARCH_ARCEE,
+     LLM_ARCH_AFMOE,
+@@ -259,6 +260,8 @@ enum llm_kv {
+     LLM_KV_EXPERT_WEIGHTS_NORM,
+     LLM_KV_EXPERT_LATENT_LENGTH,
+     LLM_KV_EXPERT_GATING_FUNC,
++    LLM_KV_EXPERT_SHARED_GATE_OFFSET,
++    LLM_KV_EXPERT_SHARED_GATE_RANK,
+     LLM_KV_EXPERT_GROUP_SCALE,
+     LLM_KV_EXPERTS_PER_GROUP,
+     LLM_KV_MOE_EVERY_N_LAYERS,
+@@ -419,6 +422,7 @@ enum llm_kv {
+     LLM_KV_ROPE_SCALING_YARN_ATTN_FACTOR,
+     LLM_KV_ROPE_SCALING_YARN_BETA_FAST,
+     LLM_KV_ROPE_SCALING_YARN_BETA_SLOW,
++    LLM_KV_ROPE_SCALING_YARN_TRUNCATE,
+ 
+     LLM_KV_SPLIT_NO,
+     LLM_KV_SPLIT_COUNT,
+@@ -595,6 +599,8 @@ enum llm_tensor {
+     LLM_TENSOR_ATTN_RES_QUERY,
+     LLM_TENSOR_FFN_GATE_INP,
+     LLM_TENSOR_FFN_GATE_INP_SHEXP,
++    LLM_TENSOR_FFN_SHEXP_GATE1,
++    LLM_TENSOR_FFN_SHEXP_GATE2,
+     LLM_TENSOR_FFN_NORM,
+     LLM_TENSOR_FFN_POST_NORM,
+     LLM_TENSOR_FFN_POST_NORM_1,
+diff --git a/src/llama-hparams.h b/src/llama-hparams.h
+index bc93fe5..fd8eccf 100644
+--- a/src/llama-hparams.h
++++ b/src/llama-hparams.h
+@@ -140,6 +140,12 @@ struct llama_hparams {
+     float    expert_weights_norm_eps = 0.0f; // > 0: weights / (sum + eps), else the sum is clamped
+     bool     expert_router_f32    = false;   // compute the router logits in F32
+     uint32_t expert_gating_func   = LLAMA_EXPERT_GATING_FUNC_TYPE_NONE;
++
++    // velvet-moe
++    float    expert_shared_gate_offset = 0.0f;
++    uint32_t expert_shared_gate_rank   = 0;
++    bool     rope_yarn_truncate        = true; // false: no floor/ceil of the YaRN correction dims
++
+     uint32_t moe_every_n_layers   = 0;
+     uint32_t moe_latent_size      = 0;
+ 
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 4de6e71..26f1bdb 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -297,6 +297,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
+             return new llama_model_seed_oss(params);
+         case LLM_ARCH_DOTS1:
+             return new llama_model_dots1(params);
++        case LLM_ARCH_VELVET_MOE:
++            return new llama_model_velvet_moe(params);
+         case LLM_ARCH_ARCEE:
+             return new llama_model_arcee(params);
+         case LLM_ARCH_AFMOE:
+@@ -3929,6 +3931,7 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
+         case LLM_ARCH_EXAONE_MOE:
+         case LLM_ARCH_MINICPM3:
+         case LLM_ARCH_BAILINGMOE2:
++        case LLM_ARCH_VELVET_MOE:
+         case LLM_ARCH_DOTS1:
+         case LLM_ARCH_HUNYUAN_MOE:
+         case LLM_ARCH_JAIS2:
+diff --git a/src/llama-model.h b/src/llama-model.h
+index 768e513..8e3eebb 100644
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -396,6 +396,9 @@ struct llama_layer {
+ 
+     // ff shared expert (shexp)
+     struct ggml_tensor * ffn_gate_inp_shexp = nullptr;
++    struct ggml_tensor * ffn_shexp_gate1    = nullptr; // velvet-moe
++    struct ggml_tensor * ffn_shexp_gate2    = nullptr;
++    struct ggml_tensor * ffn_shexp_gate2_b  = nullptr;
+     struct ggml_tensor * ffn_gate_shexp     = nullptr;
+     struct ggml_tensor * ffn_down_shexp     = nullptr;
+     struct ggml_tensor * ffn_up_shexp       = nullptr;
+diff --git a/src/llama-vocab.cpp b/src/llama-vocab.cpp
+index 8b93566..0fc4472 100644
+--- a/src/llama-vocab.cpp
++++ b/src/llama-vocab.cpp
+@@ -478,6 +478,12 @@ struct llm_tokenizer_bpe : llm_tokenizer {
+                     "[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}\\p{M}])([^a-z]))*((?=[\\p{L}\\p{M}])([^A-Z]))+(?:'[sS]|'[tT]|'[rR][eE]|'[vV][eE]|'[mM]|'[lL][lL]|'[dD])?|[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}\\p{M}])([^a-z]))+((?=[\\p{L}\\p{M}])([^A-Z]))*(?:'[sS]|'[tT]|'[rR][eE]|'[vV][eE]|'[mM]|'[lL][lL]|'[dD])?|\\p{N}{1,3}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+",
+                 };
+                 break;
++            case LLAMA_VOCAB_PRE_TYPE_VELVET2:
++                regex_exprs = {
++                    // original regex from tokenizer.json of AlmawaveLabs/Velvet2-12B-A2.7B
++                    "[^\\r\\n\\p{L}\\p{N}]?[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}]*[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}]+|[^\\r\\n\\p{L}\\p{N}]?[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}]+[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}]*|\\p{N}|[\\p{P}\\p{S}]{1,3}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+",
++                };
++                break;
+             case LLAMA_VOCAB_PRE_TYPE_TINY_AYA:
+                 regex_exprs = {
+                     // original regex from tokenizer.json: "\\d{1,3}(?=(?:\\d{3})*\\b)"
+@@ -2783,6 +2789,11 @@ void llama_vocab::impl::load(llama_model_loader & ml, const LLM_KV & kv) {
+                 tokenizer_pre == "zonos3") {
+                 pre_type = LLAMA_VOCAB_PRE_TYPE_ZONOS3;
+                 clean_spaces = false;
++            } else if (
++                tokenizer_pre == "velvet2") {
++                pre_type = LLAMA_VOCAB_PRE_TYPE_VELVET2;
++                clean_spaces = false;
++                ignore_merges = true;
+             } else {
+                 throw std::runtime_error(format("unknown pre-tokenizer type: '%s'", tokenizer_pre.c_str()));
+             }
+diff --git a/src/llama-vocab.h b/src/llama-vocab.h
+index b3e8cd7..3d4f052 100644
+--- a/src/llama-vocab.h
++++ b/src/llama-vocab.h
+@@ -78,6 +78,7 @@ enum llama_vocab_pre_type {
+     LLAMA_VOCAB_PRE_TYPE_TEKKEN_NUM3       = 66,
+     LLAMA_VOCAB_PRE_TYPE_ZONOS3            = 67,
+     LLAMA_VOCAB_PRE_TYPE_RAON              = 68,
++    LLAMA_VOCAB_PRE_TYPE_VELVET2           = 69,
+ };
+ 
+ // HF Metaspace pre-tokenizer prepend_scheme
+diff --git a/src/models/models.h b/src/models/models.h
+index ebb1f21..ff6e8a3 100644
+--- a/src/models/models.h
++++ b/src/models/models.h
+@@ -2291,6 +2291,18 @@ struct llama_model_dots1 : public llama_model_base {
+     std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+ };
+ 
++struct llama_model_velvet_moe : public llama_model_base {
++    llama_model_velvet_moe(const struct llama_model_params & params) : llama_model_base(params) {}
++    void load_arch_hparams(llama_model_loader & ml) override;
++    void load_arch_tensors(llama_model_loader & ml) override;
++
++    struct graph : public llm_graph_context {
++        graph(const llm_graph_params & params);
++    };
++
++    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
++};
++
+ struct llama_model_arcee : public llama_model_base {
+     llama_model_arcee(const struct llama_model_params & params) : llama_model_base(params) {}
+     void load_arch_hparams(llama_model_loader & ml) override;
+diff --git a/src/models/velvet-moe.cpp b/src/models/velvet-moe.cpp
+new file mode 100644
+index 0000000..e386221
+--- /dev/null
++++ b/src/models/velvet-moe.cpp
+@@ -0,0 +1,200 @@
++#include "models.h"
++
++// Velvet2 MoE (AlmawaveLabs/Velvet2-12B-A2.7B, model_type "velvet_moe").
++// Same block as dots1 without the Q/K norms, plus the Velvet shared-expert gate:
++//   g = offset + (1 - offset) * sigmoid(W2 * silu(W1 * x) + b2),   out = x_res + moe(x) + g * shexp(x)
++// where x is the post-attention RMS-normed input. YaRN uses truncate = false (no floor/ceil of the correction dims).
++
++void llama_model_velvet_moe::load_arch_hparams(llama_model_loader & ml) {
++    ml.get_key(LLM_KV_ATTENTION_LAYERNORM_RMS_EPS, hparams.f_norm_rms_eps);
++    ml.get_key(LLM_KV_LEADING_DENSE_BLOCK_COUNT,   hparams.n_layer_dense_lead);
++    ml.get_key_or_arr(LLM_KV_EXPERT_FEED_FORWARD_LENGTH, hparams.n_ff_exp_arr, hparams.n_layer_all);
++    ml.get_key(LLM_KV_EXPERT_SHARED_FEED_FORWARD_LENGTH, hparams.n_ff_shexp);
++    ml.get_key(LLM_KV_EXPERT_SHARED_COUNT,         hparams.n_expert_shared);
++    ml.get_key(LLM_KV_EXPERT_WEIGHTS_SCALE,        hparams.expert_weights_scale, false);
++    ml.get_key(LLM_KV_EXPERT_WEIGHTS_NORM,         hparams.expert_weights_norm, false);
++    ml.get_key(LLM_KV_EXPERT_GATING_FUNC,          hparams.expert_gating_func, false);
++    ml.get_key(LLM_KV_EXPERT_SHARED_GATE_OFFSET,   hparams.expert_shared_gate_offset);
++    ml.get_key(LLM_KV_EXPERT_SHARED_GATE_RANK,     hparams.expert_shared_gate_rank);
++    ml.get_key(LLM_KV_ROPE_SCALING_YARN_TRUNCATE,  hparams.rope_yarn_truncate, false);
++
++    // reference: router logits in F32, top-k weights divided by (sum + 1e-20)
++    hparams.expert_router_f32       = true;
++    hparams.expert_weights_norm_eps = 1e-20f;
++
++    type = LLM_TYPE_UNKNOWN;
++}
++
++void llama_model_velvet_moe::load_arch_tensors(llama_model_loader &) {
++    LLAMA_LOAD_LOCALS;
++
++    const int64_t n_ff_exp   = hparams.n_ff_exp();
++    const int64_t n_ff_shexp = hparams.n_ff_shexp;
++
++    tok_embd = create_tensor(tn(LLM_TENSOR_TOKEN_EMBD, "weight"), {n_embd, n_vocab}, 0);
++
++    output_norm = create_tensor(tn(LLM_TENSOR_OUTPUT_NORM, "weight"), {n_embd}, 0);
++    output      = create_tensor(tn(LLM_TENSOR_OUTPUT,      "weight"), {n_embd, n_vocab}, 0);
++
++    if (n_expert == 0 || n_expert_used == 0) {
++        throw std::runtime_error("n_expert and n_expert_used must be > 0 for VELVET_MOE");
++    }
++
++    for (int i = 0; i < n_layer; ++i) {
++        auto & layer = layers[i];
++
++        layer.attn_norm = create_tensor(tn(LLM_TENSOR_ATTN_NORM, "weight", i), {n_embd}, 0);
++
++        create_tensor_qkv(layer, i, n_embd, n_embd_head_k * n_head, n_embd_gqa, n_embd_gqa, 0);
++        layer.wo = create_tensor(tn(LLM_TENSOR_ATTN_OUT, "weight", i), {n_embd_head_k * n_head, n_embd}, 0);
++
++        layer.ffn_norm = create_tensor(tn(LLM_TENSOR_FFN_NORM, "weight", i), {n_embd}, 0);
++
++        if (i < (int) hparams.n_layer_dense_lead) {
++            layer.ffn_gate = create_tensor(tn(LLM_TENSOR_FFN_GATE, "weight", i), {n_embd,   n_ff}, 0);
++            layer.ffn_down = create_tensor(tn(LLM_TENSOR_FFN_DOWN, "weight", i), {  n_ff, n_embd}, 0);
++            layer.ffn_up   = create_tensor(tn(LLM_TENSOR_FFN_UP,   "weight", i), {n_embd,   n_ff}, 0);
++        } else {
++            layer.ffn_gate_inp    = create_tensor(tn(LLM_TENSOR_FFN_GATE_INP,    "weight", i), {n_embd, n_expert}, 0);
++            layer.ffn_exp_probs_b = create_tensor(tn(LLM_TENSOR_FFN_EXP_PROBS_B, "bias",   i), {n_expert}, 0);
++
++            layer.ffn_gate_exps = create_tensor(tn(LLM_TENSOR_FFN_GATE_EXPS, "weight", i), {  n_embd, n_ff_exp, n_expert}, 0);
++            layer.ffn_down_exps = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", i), {n_ff_exp,   n_embd, n_expert}, 0);
++            layer.ffn_up_exps   = create_tensor(tn(LLM_TENSOR_FFN_UP_EXPS,   "weight", i), {  n_embd, n_ff_exp, n_expert}, 0);
++
++            layer.ffn_gate_shexp = create_tensor(tn(LLM_TENSOR_FFN_GATE_SHEXP, "weight", i), {    n_embd, n_ff_shexp}, 0);
++            layer.ffn_down_shexp = create_tensor(tn(LLM_TENSOR_FFN_DOWN_SHEXP, "weight", i), {n_ff_shexp,     n_embd}, 0);
++            layer.ffn_up_shexp   = create_tensor(tn(LLM_TENSOR_FFN_UP_SHEXP,   "weight", i), {    n_embd, n_ff_shexp}, 0);
++
++            // shared-expert gate: W1 {n_embd, rank}, W2 {rank, 1}, b2 {1}
++            const int64_t rank = hparams.expert_shared_gate_rank;
++            layer.ffn_shexp_gate1   = create_tensor(tn(LLM_TENSOR_FFN_SHEXP_GATE1, "weight", i), {n_embd, rank}, 0);
++            layer.ffn_shexp_gate2   = create_tensor(tn(LLM_TENSOR_FFN_SHEXP_GATE2, "weight", i), {rank, 1}, 0);
++            layer.ffn_shexp_gate2_b = create_tensor(tn(LLM_TENSOR_FFN_SHEXP_GATE2, "bias",   i), {1}, 0);
++        }
++    }
++}
++
++std::unique_ptr<llm_graph_context> llama_model_velvet_moe::build_arch_graph(const llm_graph_params & params) const {
++    return std::make_unique<graph>(params);
++}
++
++llama_model_velvet_moe::graph::graph(const llm_graph_params & params) :
++    llm_graph_context(params) {
++    const int64_t n_embd_head = hparams.n_embd_head_v();
++
++    GGML_ASSERT(n_embd_head == hparams.n_embd_head_k());
++    GGML_ASSERT(n_embd_head == n_rot);
++
++    const float gate_off = hparams.expert_shared_gate_offset;
++    const bool  truncate = hparams.rope_yarn_truncate;
++
++    ggml_tensor * cur;
++    ggml_tensor * inpL;
++
++    inpL = build_inp_embd(model.tok_embd);
++
++    ggml_tensor * inp_pos = build_inp_pos();
++
++    auto * inp_attn = build_attn_inp_kv();
++
++    ggml_tensor * inp_out_ids = build_inp_out_ids();
++
++    for (int il = 0; il < n_layer; ++il) {
++        ggml_tensor * inpSA = inpL;
++
++        cur = build_norm(inpL, model.layers[il].attn_norm, NULL, LLM_NORM_RMS, il);
++        cb(cur, "attn_norm", il);
++
++        // self-attention
++        {
++            auto [Qcur, Kcur, Vcur] = build_qkv(model.layers[il], cur,
++                    n_embd_head, n_head, n_head_kv, il);
++
++            Qcur = build_rope(Qcur, inp_pos, il);
++            Kcur = build_rope(Kcur, inp_pos, il);
++            if (!truncate) {
++                if (Qcur->op == GGML_OP_ROPE) { Qcur = ggml_rope_set_truncate(Qcur, false); }
++                if (Kcur->op == GGML_OP_ROPE) { Kcur = ggml_rope_set_truncate(Kcur, false); }
++            }
++
++            cb(Qcur, "Qcur", il);
++            cb(Kcur, "Kcur", il);
++            cb(Vcur, "Vcur", il);
++
++            cur = build_attn(inp_attn,
++                    model.layers[il].wo, model.layers[il].wo_b,
++                    Qcur, Kcur, Vcur, nullptr, nullptr, nullptr, 1.0f / sqrtf(float(n_embd_head)), il);
++        }
++        if (il == n_layer - 1 && inp_out_ids) {
++            cur   = ggml_get_rows(ctx0, cur, inp_out_ids);
++            inpSA = ggml_get_rows(ctx0, inpSA, inp_out_ids);
++        }
++        ggml_tensor * ffn_inp = ggml_add(ctx0, cur, inpSA);
++        cb(ffn_inp, "ffn_inp", il);
++
++        cur = build_norm(ffn_inp, model.layers[il].ffn_norm, NULL, LLM_NORM_RMS, il);
++        cb(cur, "ffn_norm", il);
++
++        if ((uint32_t) il < hparams.n_layer_dense_lead) {
++            cur = build_ffn(cur,
++                    model.layers[il].ffn_up, NULL,
++                    model.layers[il].ffn_gate, NULL,
++                    model.layers[il].ffn_down, NULL,
++                    NULL, LLM_FFN_SILU, LLM_FFN_PAR, il);
++            cb(cur, "ffn_out", il);
++        } else {
++            ggml_tensor * moe_out = build_moe_ffn(cur,
++                model.layers[il].ffn_gate_inp,
++                model.layers[il].ffn_up_exps,
++                model.layers[il].ffn_gate_exps,
++                model.layers[il].ffn_down_exps,
++                model.layers[il].ffn_exp_probs_b,
++                n_expert, n_expert_used,
++                LLM_FFN_SILU, hparams.expert_weights_norm,
++                hparams.expert_weights_scale,
++                (llama_expert_gating_func_type) hparams.expert_gating_func,
++                il);
++            cb(moe_out, "ffn_moe_out", il);
++
++            ggml_tensor * ffn_shexp = build_ffn(cur,
++                    model.layers[il].ffn_up_shexp, NULL,
++                    model.layers[il].ffn_gate_shexp, NULL,
++                    model.layers[il].ffn_down_shexp, NULL,
++                    NULL, LLM_FFN_SILU, LLM_FFN_PAR, il);
++            cb(ffn_shexp, "ffn_shexp", il);
++
++            // Velvet shared-expert gate (mlp_small)
++            ggml_tensor * g = build_lora_mm(model.layers[il].ffn_shexp_gate1, cur);   // [rank, n_tokens]
++            g = ggml_silu(ctx0, g);
++            g = build_lora_mm(model.layers[il].ffn_shexp_gate2, g);                   // [1, n_tokens]
++            g = ggml_add(ctx0, g, model.layers[il].ffn_shexp_gate2_b);
++            g = ggml_sigmoid(ctx0, g);
++            g = ggml_scale_bias(ctx0, g, 1.0f - gate_off, gate_off);
++            cb(g, "ffn_shexp_gate", il);
++
++            ffn_shexp = ggml_mul(ctx0, ffn_shexp, g);
++            cb(ffn_shexp, "ffn_shexp_gated", il);
++
++            cur = ggml_add(ctx0, moe_out, ffn_shexp);
++            cb(cur, "ffn_out", il);
++        }
++        cur = ggml_add(ctx0, cur, ffn_inp);
++
++        cur = build_cvec(cur, il);
++        cb(cur, "l_out", il);
++
++        inpL = cur;
++    }
++    cur = inpL;
++
++    cur = build_norm(cur, model.output_norm, NULL, LLM_NORM_RMS, -1);
++
++    cb(cur, "result_norm", -1);
++    res->t_embd = cur;
++
++    cur = build_lora_mm(model.output, cur);
++
++    cb(cur, "result_output", -1);
++    res->t_logits = cur;
++}

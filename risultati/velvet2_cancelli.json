@@ -1,0 +1,70 @@
+{
+ "modello": "AlmawaveLabs/Velvet2-12B-A2.7B @72a67a8b9433bf8f088ef8b7b80e16630dfd6d6e",
+ "motore": "llama.cpp b12977 + velvet2/velvet2_b12977.patch",
+ "soglie": {
+  "token_diversi": 0,
+  "top1_min": 0.99,
+  "kld_media_max": 0.001
+ },
+ "token": {
+  "voci": 4580,
+  "token": 1648691,
+  "diverse": 0,
+  "bos_una_volta": 4580,
+  "richieste_vere_uguali": [
+   20,
+   20
+  ],
+  "passa": true
+ },
+ "probabilita": [
+  {
+   "condizione": "GGUF BF16, GPU, KV F16, flash attention (condizione iniziale)",
+   "domande": 35,
+   "posizioni": 12013,
+   "kld_media": 0.0015398272080346942,
+   "kld_mediana": 0.0002167954808101058,
+   "kld_max": 0.22690638899803162,
+   "top1": 0.9869308471679688,
+   "passa": false
+  },
+  {
+   "condizione": "GGUF F32, senza GPU, KV F32, senza flash attention (condizione finale)",
+   "domande": 35,
+   "posizioni": 12013,
+   "kld_media": 1.8588780221762136e-06,
+   "kld_mediana": 3.447553353908006e-11,
+   "kld_max": 0.014730417169630527,
+   "top1": 1.0,
+   "passa": true
+  },
+  {
+   "condizione": "diagnosi: GGUF F32, GPU, KV F16, flash attention",
+   "domande": 35,
+   "posizioni": 12013,
+   "kld_media": 0.0007944611134007573,
+   "top1": 0.9910097122192383
+  },
+  {
+   "condizione": "diagnosi: GGUF F32, GPU, KV F32, senza flash attention",
+   "domande": 7,
+   "posizioni": 2049,
+   "kld_media": 0.0006415903335437179,
+   "top1": 0.9912152290344238
+  },
+  {
+   "condizione": "diagnosi: GGUF F32, senza GPU, KV F16, flash attention",
+   "domande": 7,
+   "posizioni": 2049,
+   "kld_media": 0.00040983990766108036,
+   "top1": 0.9921913146972656
+  },
+  {
+   "condizione": "metro: codice di Almawave in BF16 contro se stesso in F32",
+   "domande": 7,
+   "posizioni": 2049,
+   "kld_media": 0.0038574852515012026,
+   "top1": 0.9653489589691162
+  }
+ ]
+}

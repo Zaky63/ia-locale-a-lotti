@@ -48,6 +48,7 @@ Verdict with the pre-registered rule: worse (−4.0 points, p = 0.015). MinervaE
 | `test-standard/` | MMLU-Pro, SuperGPQA, IFBench: question preparation, overnight runner, scoring, independent recount |
 | `faitheval/` | FaithEval: preparation, runner, scoring, independent recount |
 | `squad-it/` | SQuAD-it (H21): MinervaE download, llama.cpp tokenizer patch, token check, runner, scoring and two independent recounts |
+| `velvet2/` | llama.cpp support for Almawave's Velvet2-12B-A2.7B, with correctness checks (no model evaluation); instructions in `velvet2/LEGGIMI.md` |
 | `motore/` | llama.cpp configuration benchmarks (expert cache vs whole layers), GGUF inspection, 3-bit-experts variant (E3K) |
 | `comune/` | resumable download with SHA-256 check |
 | `elenchi/` | IDs of the questions used |

@@ -24,3 +24,6 @@ acc44040f74d0e55fb89c3967056cce5dbda1bcc52e909c3ba6fc72b5e9c0858  Qwen3.8-Flash-
 # MV   MinervaE-20B-A3B-Instruct      sapienzanlp/MinervaE-20B-A3B-Instruct @3e4e1878 (pesi BF16 in safetensors), convertito con la copia di llama.cpp b12977 + squad-it/minervae_tokenizer.patch
 46512efe16686d01adef20924c6f888338518762e667b6a3158d7f331c10d2ce  MinervaE-20B-A3B-Instruct-BF16.gguf
 33f75d1d3c2469be08b0783fcb6ddb9551996a56f52e68da44577d90de5ea03c  MinervaE-20B-A3B-Instruct-Q4_K_M.gguf
+# Velvet2-12B-A2.7B                    AlmawaveLabs/Velvet2-12B-A2.7B @72a67a8b (pesi BF16 in safetensors), convertito con la copia di llama.cpp b12977 + velvet2/velvet2_b12977.patch
+40c54dd10bf8e22862dfb2fbcdef296080449bb8dd56bd296609a007765c802b  Velvet2-12B-A2.7B-BF16.gguf
+a462a860af9b25e957da19b91555968a388921ae8b6cb2b37ba91ab0401af672  Velvet2-12B-A2.7B-Q4_K_M.gguf
